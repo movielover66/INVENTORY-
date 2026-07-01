@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div id="app" class="max-w-4xl mx-auto"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        function App() {
+            const [inventory, setInventory] = React.useState(() => {
+                const saved = localStorage.getItem('heavySoulInventory');
+                return saved ? JSON.parse(saved) : [];
+            });
+            const [name, setName] = React.useState('');
+            const [stock, setStock] = React.useState('');
+
+            React.useEffect(() => {
+                localStorage.setItem('heavySoulInventory', JSON.stringify(inventory));
+            }, [inventory]);
+
+            const addItem = (e) => {
+                e.preventDefault();
+                if (!name || !stock) return;
+                setInventory([...inventory, { id: Date.now(), name, stock: parseInt(stock) }]);
+                setName('');
+                setStock('');
+            };
+
+            const updateStock = (id, change) => {
+                setInventory(inventory.map(item => {
+                    if (item.id === id) {
+                        const newStock = item.stock + change;
+                        return { ...item, stock: newStock < 0 ? 0 : newStock };
+                    }
+                    return item;
+                }));
+            };
+
+            return (
+                <div>
+                    <h1 class="text-3xl font-bold mb-6">HEAVY SOUL Inventory</h1>
+                    <form onSubmit={addItem} class="bg-white p-6 rounded-xl shadow-md mb-8 flex gap-4">
+                        <input class="border p-2 rounded w-full" placeholder="Product Name" value={name} onChange={(e) => setName(e.target.value)} />
+                        <input class="border p-2 rounded w-24" type="number" placeholder="Stock" value={stock} onChange={(e) => setStock(e.target.value)} />
+                        <button class="bg-blue-600 text-white px-6 py-2 rounded">Add</button>
+                    </form>
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50 uppercase text-sm">
+                                <tr><th class="px-6 py-4">Name</th><th class="px-6 py-4">Stock</th><th class="px-6 py-4">Actions</th></tr>
+                            </thead>
+                            <tbody>
+                                {inventory.map(item => (
+                                    <tr key={item.id} class="border-t">
+                                        <td class="px-6 py-4">{item.name}</td>
+                                        <td class="px-6 py-4 font-bold">{item.stock}</td>
+                                        <td class="px-6 py-4 flex gap-2">
+                                            <button onClick={() => updateStock(item.id, -1)} class="bg-red-500 text-white px-3 py-1 rounded">-</button>
+                                            <button onClick={() => updateStock(item.id, 1)} class="bg-green-500 text-white px-3 py-1 rounded">+</button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+        }
+        const root = ReactDOM.createRoot(document.getElementById('app'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+                                               
